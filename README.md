@@ -1,5 +1,4 @@
 # jarvis-command-center
-My personal JARVIS AI Command Center – futuristic digital assistant.
 
 <!DOCTYPE html>
 <html lang="hu">
