@@ -1,0 +1,472 @@
+jarvs-v2-test.html
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. Command Center</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --panel-2: #152036;
+      --text: #e6f1ff;
+      --muted: #8ea4c8;
+      --cyan: #22d3ee;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(34, 211, 238, 0.22);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(34, 211, 238, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.1), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: rgba(14, 22, 38, 0.88);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 28px rgba(34, 211, 238, 0.08);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 16px var(--cyan);
+    }
+
+    h1 { font-size: 1.2rem; margin: 0; letter-spacing: 0.04em; }
+    .sub { color: var(--muted); font-size: 0.84rem; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    input, textarea, button {
+      font: inherit;
+      color: var(--text);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: var(--panel);
+    }
+
+    input, textarea { padding: 10px 12px; outline: none; }
+    input:focus, textarea:focus { border-color: var(--cyan); }
+
+    button {
+      padding: 10px 13px;
+      cursor: pointer;
+      background: var(--panel-2);
+      transition: transform 0.06s ease, border-color 0.15s ease;
+    }
+
+    button:hover { border-color: var(--cyan); }
+    button:active { transform: scale(0.98); }
+    button.primary { background: #0891b2; border-color: transparent; font-weight: 600; }
+    button.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      grid-column: span 6;
+      background: rgba(14, 22, 38, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card.full { grid-column: span 12; }
+    @media (max-width: 820px) { .card { grid-column: span 12; } }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 { margin: 0; font-size: 1rem; color: var(--cyan); }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .row input { flex: 1; min-width: 0; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip { font-size: 0.8rem; padding: 6px 10px; border-radius: 999px; }
+
+    .ai-log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(7, 11, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 10px;
+    }
+
+    .msg { padding: 9px 12px; border-radius: 10px; font-size: 0.92rem; line-height: 1.45; }
+    .msg.user { background: rgba(56, 189, 248, 0.16); align-self: flex-end; max-width: 88%; }
+    .msg.jarvis { background: rgba(34, 211, 238, 0.09); border: 1px solid rgba(34, 211, 238, 0.2); align-self: flex-start; max-width: 92%; }
+
+    ul.list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .item.done span { text-decoration: line-through; color: var(--muted); }
+    .item a { color: var(--blue); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    textarea { width: 100%; min-height: 130px; resize: vertical; line-height: 1.5; }
+    .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; color: var(--muted); font-size: 0.82rem; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--panel-2); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 12px; }
+    .kpi .label { color: var(--muted); font-size: 0.78rem; }
+    .kpi .val { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="dot" title="J.A.R.V.I.S. aktív"></div>
+        <div>
+          <h1>J.A.R.V.I.S. Command Center</h1>
+          <div class="sub" id="clock">Betöltés...</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="Keresés (Ctrl+K)..." aria-label="Keresés" />
+        <button id="exportBtn" type="button">Export JSON</button>
+        <button id="importBtn" type="button">Import</button>
+        <input id="importFile" type="file" accept="application/json" class="hidden" />
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card full">
+        <div class="kpi-row">
+          <div class="kpi"><div class="label">Nyitott teendők</div><div class="val" id="kpiOpen">0</div></div>
+          <div class="kpi"><div class="label">Mentett linkek</div><div class="val" id="kpiLinks">0</div></div>
+          <div class="kpi"><div class="label">Jegyzet hossza</div><div class="val" id="kpiNotes">0 kar.</div></div>
+          <div class="kpi"><div class="label">Rendszerállapot</div><div class="val" id="kpiNet">ONLINE</div></div>
+        </div>
+      </div>
+
+      <div class="card full">
+        <div class="card-head">
+          <h2>Holografikus AI-sáv (Demo + Hang)</h2>
+          <button id="voiceToggleBtn" type="button">Hang: BE</button>
+        </div>
+        <div class="chips">
+          <button class="chip" type="button" data-cmd="állapot">Állapotjelentés</button>
+          <button class="chip" type="button" data-cmd="teendők">Nyitott teendők</button>
+          <button class="chip" type="button" data-cmd="terv">2.0 fókusz</button>
+        </div>
+        <div class="ai-log" id="aiLog"></div>
+        <form class="row" id="aiForm">
+          <input id="aiInput" type="text" placeholder="Adj parancsot J.A.R.V.I.S.-nek..." required />
+          <button class="primary" type="submit">Küldés</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Teendők</h2>
+          <button id="clearDoneBtn" type="button">Készek törlése</button>
+        </div>
+        <form class="row" id="todoForm">
+          <input id="todoInput" type="text" placeholder="Új feladat..." required />
+          <button class="primary" type="submit">Hozzáad</button>
+        </form>
+        <ul class="list" id="todoList"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Gyorslinkek</h2></div>
+        <form class="row" id="linkForm">
+          <input id="linkTitle" type="text" placeholder="Név" required />
+          <input id="linkUrl" type="url" placeholder="https://..." required />
+          <button class="primary" type="submit">Ment</button>
+        </form>
+        <ul class="list" id="linkList"></ul>
+      </div>
+
+      <div class="card full">
+        <div class="card-head"><h2>Memory Core – Gyorsjegyzet</h2></div>
+        <textarea id="notesArea" placeholder="Projektmemória, ötletek, parancsok..."></textarea>
+        <div class="meta">
+          <span id="saveStatus">Automatikusan mentve (localStorage)</span>
+          <span id="matchInfo"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'jarvis_cc_v2_demo';
+    let voiceEnabled = true;
+
+    const defaultState = {
+      todos: [
+        { id: crypto.randomUUID(), text: 'Repó privát módban stabilizálva', done: true },
+        { id: crypto.randomUUID(), text: 'iPhone főképernyős teszt', done: false }
+      ],
+      links: [{ id: crypto.randomUUID(), title: 'GitHub', url: 'https://github.com' }],
+      notes: '',
+      messages: [
+        { role: 'jarvis', text: 'Üdvözlöm. A J.A.R.V.I.S. Command Center helyi demó módban aktív.' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const p = JSON.parse(raw);
+        return {
+          todos: Array.isArray(p.todos) ? p.todos : [],
+          links: Array.isArray(p.links) ? p.links : [],
+          notes: typeof p.notes === 'string' ? p.notes : '',
+          messages: Array.isArray(p.messages) && p.messages.length ? p.messages : defaultState.messages
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function speak(text) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'hu-HU';
+      window.speechSynthesis.speak(u);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      document.getElementById('saveStatus').textContent = 'Mentve: ' + new Date().toLocaleTimeString('hu-HU');
+      updateKpis();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent =
+        now.toLocaleDateString('hu-HU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) +
+        ' · ' + now.toLocaleTimeString('hu-HU');
+      document.getElementById('kpiNet').textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+    }
+
+    function updateKpis() {
+      document.getElementById('kpiOpen').textContent = state.todos.filter(t => !t.done).length;
+      document.getElementById('kpiLinks').textContent = state.links.length;
+      document.getElementById('kpiNotes').textContent = state.notes.length + ' kar.';
+    }
+
+    function replyJarvis(cmd) {
+      const low = cmd.toLowerCase();
+      const openCount = state.todos.filter(t => !t.done).length;
+      if (low.includes('állapot')) return `Minden helyi modul rendben. ${openCount} nyitott teendő vár rád.`;
+      if (low.includes('teendő')) return openCount ? `Jelenleg ${openCount} nyitott feladatod van.` : 'Nincs nyitott feladatod.';
+      if (low.includes('terv')) return 'Következő fókusz: Memory Core stabilizálása, majd biztonságos AI-kapcsolat.';
+      return `Parancs rögzítve („${cmd}”). A valódi AI-válaszhoz később külön backend szükséges.`;
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const aiLog = document.getElementById('aiLog');
+      aiLog.innerHTML = '';
+      for (const m of state.messages) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + m.role;
+        div.textContent = m.text;
+        aiLog.appendChild(div);
+      }
+      aiLog.scrollTop = aiLog.scrollHeight;
+
+      const todoList = document.getElementById('todoList');
+      todoList.innerHTML = '';
+      for (const t of state.todos.filter(x => !q || x.text.toLowerCase().includes(q))) {
+        const li = document.createElement('li');
+        li.className = 'item' + (t.done ? ' done' : '');
+        const left = document.createElement('div');
+        left.className = 'item-left';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = t.done;
+        cb.addEventListener('change', () => { t.done = cb.checked; saveState(); render(); });
+        const span = document.createElement('span');
+        span.textContent = t.text;
+        left.append(cb, span);
+        const del = document.createElement('button');
+        del.className = 'danger'; del.type = 'button'; del.textContent = '×';
+        del.addEventListener('click', () => { state.todos = state.todos.filter(x => x.id !== t.id); saveState(); render(); });
+        li.append(left, del);
+        todoList.appendChild(li);
+      }
+
+      const linkList = document.getElementById('linkList');
+      linkList.innerHTML = '';
+      for (const l of state.links.filter(x => !q || x.title.toLowerCase().includes(q) || x.url.toLowerCase().includes(q))) {
+        const li = document.createElement('li');
+        li.className = 'item';
+        const a = document.createElement('a');
+        a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = `${l.title} — ${l.url}`;
+        const del = document.createElement('button');
+        del.className = 'danger'; del.type = 'button'; del.textContent = '×';
+        del.addEventListener('click', () => { state.links = state.links.filter(x => x.id !== l.id); saveState(); render(); });
+        li.append(a, del);
+        linkList.appendChild(li);
+      }
+
+      document.getElementById('matchInfo').textContent =
+        q ? (state.notes.toLowerCase().includes(q) ? 'Találat a jegyzetben is' : 'Nincs találat a jegyzetben') : '';
+      updateKpis();
+    }
+
+    function sendCommand(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      state.messages.push({ role: 'user', text: clean });
+      const ans = replyJarvis(clean);
+      state.messages.push({ role: 'jarvis', text: ans });
+      saveState();
+      render();
+      speak(ans);
+    }
+
+    document.getElementById('aiForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('aiInput');
+      sendCommand(input.value);
+      input.value = '';
+    });
+
+    document.querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => sendCommand(btn.dataset.cmd));
+    });
+
+    document.getElementById('voiceToggleBtn').addEventListener('click', (e) => {
+      voiceEnabled = !voiceEnabled;
+      e.target.textContent = 'Hang: ' + (voiceEnabled ? 'BE' : 'KI');
+      if (!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    document.getElementById('todoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('todoInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.todos.unshift({ id: crypto.randomUUID(), text, done: false });
+      input.value = '';
+      saveState(); render();
+    });
+
+    document.getElementById('clearDoneBtn').addEventListener('click', () => {
+      state.todos = state.todos.filter(t => !t.done);
+      saveState(); render();
+    });
+
+    document.getElementById('linkForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = document.getElementById('linkTitle');
+      const u = document.getElementById('linkUrl');
+      if (!t.value.trim() || !/^https?:\/\//i.test(u.value.trim())) return;
+      state.links.unshift({ id: crypto.randomUUID(), title: t.value.trim(), url: u.value.trim() });
+      t.value = ''; u.value = '';
+      saveState(); render();
+    });
+
+    const notesArea = document.getElementById('notesArea');
+    notesArea.value = state.notes;
+    notesArea.addEventListener('input', () => { state.notes = notesArea.value; saveState(); });
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      }
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'jarvis-backup.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importFile = document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files?.[0];
+      if (!file) return;
+      try {
+        const p = JSON.parse(await file.text());
+        state = {
+          todos: Array.isArray(p.todos) ? p.todos : [],
+          links: Array.isArray(p.links) ? p.links : [],
+          notes: typeof p.notes === 'string' ? p.notes : '',
+          messages: Array.isArray(p.messages) && p.messages.length ? p.messages : defaultState.messages
+        };
+        notesArea.value = state.notes;
+        saveState(); render();
+      } catch {
+        alert('Érvénytelen JSON fájl.');
+      }
+      importFile.value = '';
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    render();
+  </script>
+</body>
+</html>
